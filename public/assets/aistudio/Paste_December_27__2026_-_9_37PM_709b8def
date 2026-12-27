@@ -1,0 +1,1713 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSYCHO eSPORTS | Competitive Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani for sharp esports typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#000000',
+                        surface: '#0a0a0a',
+                        card: '#111111',
+                        borderline: '#27272a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom monochrome scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-black text-white font-sans antialiased selection:bg-white selection:text-black">
+
+    <!-- ================= AUTH SCREEN (LOGIN / SIGN UP) ================= -->
+    <div id="auth-screen" class="fixed inset-0 z-50 bg-black flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-card border border-borderline rounded-2xl p-6 sm:p-8 shadow-2xl">
+            <!-- Brand Header -->
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 bg-white text-black rounded-xl flex items-center justify-center font-display font-bold text-3xl tracking-tighter mb-3">
+                    P
+                </div>
+                <h1 class="font-display font-bold text-3xl tracking-wider uppercase leading-none">PSYCHO eSPORTS</h1>
+                <p class="text-xs text-zinc-400 tracking-[0.2em] uppercase mt-1.5">Compete. Dominate. Win.</p>
+            </div>
+
+            <!-- Toggle Tabs -->
+            <div class="grid grid-cols-2 gap-1 p-1 bg-black border border-borderline rounded-lg mb-6">
+                <button type="button" onclick="setAuthMode('login')" id="auth-tab-login" class="py-2 rounded-md text-xs font-semibold bg-white text-black transition-all">Login</button>
+                <button type="button" onclick="setAuthMode('signup')" id="auth-tab-signup" class="py-2 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition-all">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Email or Phone</label>
+                    <input type="text" id="login-email" required placeholder="player@psychoesports.in" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Password</label>
+                    <input type="password" id="login-pass" required placeholder="••••••••" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors mt-2">
+                    Login to Arena
+                </button>
+                <p class="text-[11px] text-center text-zinc-500 pt-1">Demo: Enter any email & password to enter instantly.</p>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-3.5 hidden">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1">In-Game Name (IGN)</label>
+                    <input type="text" id="su-ign" required placeholder="e.g. Psycho_Viper" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1">In-Game ID (UID)</label>
+                    <input type="text" id="su-uid" required placeholder="e.g. 5182930412" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1">Email Address</label>
+                    <input type="email" id="su-email" required placeholder="you@example.com" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1">Main Game</label>
+                        <select id="su-game" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                            <option value="Free Fire">Free Fire</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1">Role</label>
+                        <select id="su-role" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                            <option value="IGL">IGL</option>
+                            <option value="Rusher">Rusher</option>
+                            <option value="Sniper">Sniper</option>
+                            <option value="Supporter">Supporter</option>
+                            <option value="All Rounder">All Rounder</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1">Password</label>
+                    <input type="password" id="su-pass" required placeholder="Create password" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors mt-1">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application Shell -->
+    <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row hidden">
+
+        <!-- Desktop Sidebar Navigation -->
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-surface border-r border-borderline z-30">
+            <!-- Brand Header -->
+            <div class="p-6 border-b border-borderline flex items-center gap-3">
+                <div class="w-10 h-10 bg-white text-black rounded-lg flex items-center justify-center font-display font-bold text-2xl tracking-tighter">
+                    P
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-xl tracking-wider leading-none uppercase">PSYCHO</h1>
+                    <p class="text-[10px] tracking-[0.25em] text-zinc-400 uppercase mt-1">eSports Hub</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+                <button onclick="switchTab('home')" data-tab="home" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    <span>Home</span>
+                </button>
+                <button onclick="switchTab('tournaments')" data-tab="tournaments" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all">
+                    <i data-lucide="trophy" class="w-4 h-4"></i>
+                    <span>Tournaments</span>
+                </button>
+                <button onclick="switchTab('team-finder')" data-tab="team-finder" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Team Finder</span>
+                </button>
+                <button onclick="switchTab('chat')" data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all relative">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span>Squad Chat</span>
+                    <span class="ml-auto w-2 h-2 rounded-full bg-white"></span>
+                </button>
+                <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all">
+                    <i data-lucide="user-circle" class="w-4 h-4"></i>
+                    <span>Player Profile</span>
+                </button>
+                <div class="pt-4 mt-4 border-t border-borderline">
+                    <p class="px-4 text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-2">Management</p>
+                    <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        <span>Admin Panel</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Mini User Card in Sidebar -->
+            <div class="p-4 border-t border-borderline bg-black/50 space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-zinc-900 border border-borderline flex items-center justify-center font-display font-bold text-sm" id="sidebar-avatar">
+                        PS
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold truncate" id="sidebar-name">Psycho_Viper</p>
+                        <p class="text-[11px] text-zinc-400 truncate" id="sidebar-role">BGMI • Rusher</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-zinc-900 hover:bg-white hover:text-black border border-borderline text-xs font-medium text-zinc-300 transition-colors">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Mobile Top Header -->
+        <header class="lg:hidden sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-borderline px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-white text-black rounded-md flex items-center justify-center font-display font-bold text-xl">
+                    P
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg tracking-wider leading-none uppercase">PSYCHO eSPORTS</h1>
+                </div>
+            </div>
+            <button onclick="switchTab('profile')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card border border-borderline text-xs font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                <span id="mobile-header-role">Rusher</span>
+            </button>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 lg:pl-64 pb-24 lg:pb-12 min-h-screen">
+            <div class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+
+                <!-- ================= TAB 0: HOME PAGE ================= -->
+                <section id="tab-home" class="tab-content space-y-6">
+                    <!-- Welcome Hero -->
+                    <div class="relative overflow-hidden rounded-xl bg-card border border-borderline p-6 sm:p-10">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div class="space-y-3">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-borderline text-[11px] font-medium uppercase tracking-wider text-zinc-300">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                    Welcome back, <span id="home-welcome-name" class="text-white font-semibold">Player</span>
+                                </div>
+                                <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight leading-none">PSYCHO eSPORTS</h2>
+                                <p class="text-sm text-zinc-400 max-w-xl">India's competitive monochrome arena for Free Fire tournaments, role-based squad building, and real-time team comms.</p>
+                                <div class="flex flex-wrap items-center gap-3 pt-2">
+                                    <button onclick="switchTab('tournaments')" class="px-5 py-2.5 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors inline-flex items-center gap-2">
+                                        <i data-lucide="trophy" class="w-4 h-4"></i>
+                                        <span>Join Tournament</span>
+                                    </button>
+                                    <button onclick="switchTab('team-finder')" class="px-5 py-2.5 rounded-lg bg-black border border-borderline text-white font-semibold text-sm hover:border-white transition-colors inline-flex items-center gap-2">
+                                        <i data-lucide="users" class="w-4 h-4"></i>
+                                        <span>Find Squad</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 shrink-0">
+                                <div class="bg-black border border-borderline rounded-xl p-4 text-center min-w-[110px]">
+                                    <p class="font-display text-3xl font-bold" id="home-stat-matches">0</p>
+                                    <p class="text-[10px] uppercase tracking-wider text-zinc-400 mt-0.5">Live & Upcoming</p>
+                                </div>
+                                <div class="bg-black border border-borderline rounded-xl p-4 text-center min-w-[110px]">
+                                    <p class="font-display text-3xl font-bold" id="home-stat-squads">0</p>
+                                    <p class="text-[10px] uppercase tracking-wider text-zinc-400 mt-0.5">Open Squads</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div onclick="switchTab('tournaments')" class="cursor-pointer bg-card border border-borderline hover:border-white rounded-xl p-5 transition-colors space-y-2">
+                            <div class="w-10 h-10 rounded-lg bg-white text-black flex items-center justify-center">
+                                <i data-lucide="swords" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-display text-xl font-bold uppercase">Custom Rooms</h3>
+                            <p class="text-xs text-zinc-400">Daily T2/T3 scrims and weekend cash tournaments with instant Room ID access.</p>
+                    <!-- Featured Matches Section (Separated) -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-2xl font-bold uppercase tracking-wide flex items-center gap-2">
+                                <i data-lucide="trophy" class="w-5 h-5"></i>
+                                <span>Matches</span>
+                            </h3>
+                            <button onclick="switchTab('tournaments')" class="text-xs text-zinc-400 hover:text-white underline underline-offset-4">View All Matches</button>
+                        </div>
+                        <div id="home-featured-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Open Teams Section (Separated) -->
+                    <div class="space-y-3 pt-2 border-t border-borderline/60">
+                        <div class="flex items-center justify-between pt-2">
+                            <h3 class="font-display text-2xl font-bold uppercase tracking-wide flex items-center gap-2">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                                <span>Teams & Squads</span>
+                            </h3>
+                            <button onclick="switchTab('team-finder')" class="text-xs text-zinc-400 hover:text-white underline underline-offset-4">View All Teams</button>
+                        </div>
+                        <div id="home-teams-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB 1: TOURNAMENTS DASHBOARD ================= -->
+                <section id="tab-tournaments" class="tab-content hidden space-y-6">
+                    <!-- Hero Banner -->
+                    <div class="relative overflow-hidden rounded-xl bg-card border border-borderline p-6 sm:p-8">
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div>
+                                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-zinc-900 border border-borderline text-[11px] font-medium uppercase tracking-wider text-zinc-300 mb-3">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                    Season 04 Live
+                                </div>
+                                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight uppercase">Compete. Dominate. Win.</h2>
+                                <p class="text-sm text-zinc-400 mt-1 max-w-xl">Join high-stakes Free Fire custom rooms, verify your squad, and climb the Psycho eSports leaderboard.</p>
+                            </div>
+                            <div class="grid grid-cols-2 sm:flex items-center gap-3">
+                                <div class="bg-black border border-borderline rounded-lg px-4 py-3 text-center">
+                                    <p class="font-display text-2xl font-bold" id="stat-total-tournaments">0</p>
+                                    <p class="text-[11px] text-zinc-400 uppercase tracking-wider">Matches</p>
+                                </div>
+                                <div class="bg-black border border-borderline rounded-lg px-4 py-3 text-center">
+                                    <p class="font-display text-2xl font-bold" id="stat-total-prizes">₹0</p>
+                                    <p class="text-[11px] text-zinc-400 uppercase tracking-wider">Prize Pool</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filters Bar -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <!-- Status Filter Tabs -->
+                        <div class="flex items-center gap-1 p-1 bg-surface border border-borderline rounded-lg overflow-x-auto no-scrollbar">
+                            <button onclick="setTournamentFilter('All')" data-tfilter="All" class="t-filter-btn px-4 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap">All</button>
+                            <button onclick="setTournamentFilter('Upcoming')" data-tfilter="Upcoming" class="t-filter-btn px-4 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap">Upcoming</button>
+                            <button onclick="setTournamentFilter('Ongoing')" data-tfilter="Ongoing" class="t-filter-btn px-4 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap">Ongoing</button>
+                            <button onclick="setTournamentFilter('Completed')" data-tfilter="Completed" class="t-filter-btn px-4 py-1.5 rounded-md text-xs font-semibold transition-all whitespace-nowrap">Completed</button>
+                        </div>
+
+                        <!-- Game Filter -->
+                        <div class="flex items-center gap-2">
+                            <select id="t-game-filter" onchange="renderTournaments()" class="bg-card border border-borderline rounded-lg px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-white">
+                                <option value="Free Fire">Free Fire</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tournaments Grid -->
+                    <div id="tournaments-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <!-- Injected via JS -->
+                    </div>
+                </section>
+
+                <!-- ================= TAB 2: TEAM FINDER & RECRUITMENT ================= -->
+                <section id="tab-team-finder" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display text-3xl font-bold uppercase tracking-tight">Team Finder</h2>
+                            <p class="text-sm text-zinc-400">Recruit players by role or apply to open Free Fire squads.</p>
+                        </div>
+                        <button onclick="openCreateTeamModal()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Create Team</span>
+                        </button>
+                    </div>
+
+                    <!-- Sub-tabs: Open Squads vs Player Cards -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-borderline pb-4">
+                        <div class="flex items-center gap-2">
+                            <button onclick="setFinderMode('squads')" id="finder-btn-squads" class="px-4 py-2 rounded-lg text-xs font-semibold border transition-all">Open Squads</button>
+                            <button onclick="setFinderMode('players')" id="finder-btn-players" class="px-4 py-2 rounded-lg text-xs font-semibold border transition-all">Free Agent Players</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="finder-game-filter" onchange="renderTeamFinder()" class="bg-card border border-borderline rounded-lg px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-white">
+                                <option value="Free Fire">Free Fire</option>
+                            </select>
+                            <select id="finder-role-filter" onchange="renderTeamFinder()" class="bg-card border border-borderline rounded-lg px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-white">
+                                <option value="All">All Roles</option>
+                                <option value="IGL">IGL (Leader)</option>
+                                <option value="Rusher">Rusher / Assaulter</option>
+                                <option value="Sniper">Sniper / AWM</option>
+                                <option value="Supporter">Supporter / Nader</option>
+                                <option value="All Rounder">All Rounder</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Team Finder Content Grid -->
+                    <div id="finder-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Injected via JS -->
+                    </div>
+                </section>
+
+                <!-- ================= TAB 3: SQUAD CHAT ================= -->
+                <section id="tab-chat" class="tab-content hidden">
+                    <div class="bg-card border border-borderline rounded-xl overflow-hidden flex flex-col md:flex-row h-[calc(100vh-140px)] min-h-[520px]">
+                        <!-- Conversations List -->
+                        <div class="w-full md:w-72 border-b md:border-b-0 md:border-r border-borderline flex flex-col bg-surface">
+                            <div class="p-4 border-b border-borderline flex items-center justify-between">
+                                <h3 class="font-display font-bold text-lg uppercase tracking-wide">Comms</h3>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-900 border border-borderline text-zinc-400">ONLINE</span>
+                            </div>
+                            <div class="overflow-y-auto flex-1 divide-y divide-borderline/50" id="chat-list">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Active Chat Thread -->
+                        <div class="flex-1 flex flex-col bg-black">
+                            <!-- Chat Header -->
+                            <div class="p-4 border-b border-borderline flex items-center justify-between bg-card/50">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-lg bg-white text-black flex items-center justify-center font-display font-bold text-sm" id="active-chat-avatar">
+                                        SQ
+                                    <span class="px-2.5 py-1 rounded-md bg-zinc-900 border border-borderline text-[11px] font-semibold uppercase tracking-wider" id="preview-game">Free Fire</span>
+                                </div>
+                                    <div>
+                                        <h4 class="text-sm font-semibold" id="active-chat-name">Psycho Alpha Squad</h4>
+                                        <p class="text-[11px] text-zinc-400" id="active-chat-meta">Squad Group • 4 Members</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-zinc-900 border border-borderline text-zinc-300" id="active-chat-badge">Group</span>
+                            </div>
+
+                            <!-- Messages Area -->
+                            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3">
+                                <!-- Injected via JS -->
+                            </div>
+
+                            <!-- Quick Action Chips -->
+                            <div class="px-4 py-2 border-t border-borderline/60 bg-surface flex items-center gap-2 overflow-x-auto no-scrollbar">
+                                <span class="text-[10px] uppercase tracking-wider text-zinc-500 whitespace-nowrap mr-1">Quick:</span>
+                                <button onclick="sendQuickMessage('Ready? Custom room starts in 5 mins.')" class="px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-borderline text-xs whitespace-nowrap transition-colors">Ready?</button>
+                                <button onclick="sendQuickShareUID()" class="px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-borderline text-xs whitespace-nowrap transition-colors">Share UID</button>
+                                <button onclick="sendQuickMessage('Room Created! Check Tournaments tab for ID/Pass.')" class="px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-borderline text-xs whitespace-nowrap transition-colors">Room Created</button>
+                                <button onclick="sendQuickMessage('GGWP squad! Next scrim at 9 PM.')" class="px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-borderline text-xs whitespace-nowrap transition-colors">GGWP</button>
+                            </div>
+
+                            <!-- Input Bar -->
+                            <form onsubmit="handleSendMessage(event)" class="p-3 border-t border-borderline bg-card flex items-center gap-2">
+                                <input type="text" id="chat-input" placeholder="Type a message..." autocomplete="off"
+                                    class="flex-1 bg-black border border-borderline rounded-lg px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white">
+                                <button type="submit" class="px-4 py-2.5 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors flex items-center gap-1.5">
+                                    <span>Send</span>
+                                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= TAB 4: PLAYER PROFILE ================= -->
+                <section id="tab-profile" class="tab-content hidden space-y-6">
+                    <div>
+                        <h2 class="font-display text-3xl font-bold uppercase tracking-tight">Player Profile</h2>
+                        <p class="text-sm text-zinc-400">Configure your competitive identity for matchmaking and tournaments.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Live Preview Card -->
+                        <div class="bg-card border border-borderline rounded-xl p-6 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start justify-between">
+                                    <div class="w-16 h-16 rounded-xl bg-white text-black flex items-center justify-center font-display font-bold text-3xl" id="preview-avatar">
+                                        PV
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-md bg-zinc-900 border border-borderline text-[11px] font-semibold uppercase tracking-wider" id="preview-game">BGMI</span>
+                                </div>
+                                <h3 class="font-display text-2xl font-bold mt-4" id="preview-name">Psycho_Viper</h3>
+                                <p class="text-xs text-zinc-400 font-mono mt-0.5">UID: <span id="preview-uid">5182930412</span></p>
+
+                                <div class="mt-5 grid grid-cols-2 gap-3">
+                                    <div class="bg-black border border-borderline rounded-lg p-3">
+                                        <p class="text-[10px] uppercase tracking-wider text-zinc-500">Role</p>
+                                        <p class="text-sm font-semibold mt-0.5" id="preview-role">Rusher</p>
+                                    </div>
+                                    <div class="bg-black border border-borderline rounded-lg p-3">
+                                        <p class="text-[10px] uppercase tracking-wider text-zinc-500">K/D Ratio</p>
+                                        <p class="text-sm font-semibold mt-0.5" id="preview-kd">5.40</p>
+                                    </div>
+                                    <div class="bg-black border border-borderline rounded-lg p-3">
+                                        <p class="text-[10px] uppercase tracking-wider text-zinc-500">Current Rank</p>
+                                        <p class="text-sm font-semibold mt-0.5" id="preview-rank">Conqueror</p>
+                                    </div>
+                                    <div class="bg-black border border-borderline rounded-lg p-3">
+                                        <p class="text-[10px] uppercase tracking-wider text-zinc-500">Language</p>
+                                        <p class="text-sm font-semibold mt-0.5" id="preview-lang">Hindi / English</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-borderline flex items-center justify-between text-xs text-zinc-400">
+                                <span>Availability</span>
+                                <span class="text-white font-medium" id="preview-time">Evening (6PM - 11PM)</span>
+                            </div>
+                        </div>
+
+                        <!-- Edit Form -->
+                        <form onsubmit="saveProfile(event)" class="lg:col-span-2 bg-card border border-borderline rounded-xl p-6 space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">In-Game Name (IGN)</label>
+                                    <input type="text" id="prof-ign" required class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">In-Game UID</label>
+                                    <input type="text" id="prof-uid" required class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Main Game</label>
+                                    <select id="prof-game" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white">
+                                        <option value="Free Fire">Free Fire</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Role</label>
+                                    <select id="prof-role" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white">
+                                        <option value="IGL">IGL (In-Game Leader)</option>
+                                        <option value="Rusher">Rusher / Assaulter</option>
+                                        <option value="Sniper">Sniper / AWM</option>
+                                        <option value="Supporter">Supporter / Nader</option>
+                                        <option value="All Rounder">All Rounder</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Current Rank</label>
+                                    <input type="text" id="prof-rank" required placeholder="e.g. Heroic / Grandmaster" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">K/D Ratio</label>
+                                    <input type="number" step="0.01" id="prof-kd" required class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Availability Time</label>
+                                    <select id="prof-time" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white">
+                                        <option value="Morning (8AM - 12PM)">Morning (8AM - 12PM)</option>
+                                        <option value="Evening (6PM - 11PM)">Evening (6PM - 11PM)</option>
+                                        <option value="Night (10PM - 3AM)">Night (10PM - 3AM)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-zinc-400 uppercase tracking-wider mb-1.5">Language</label>
+                                    <select id="prof-lang" class="w-full bg-black border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-white">
+                                        <option value="Hindi">Hindi</option>
+                                        <option value="English">English</option>
+                                        <option value="Hindi / English">Hindi / English</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex justify-end">
+                                <button type="submit" class="px-6 py-2.5 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors">
+                                    Save Profile
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ================= TAB 5: ADMIN PANEL ================= -->
+                <section id="tab-admin" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-zinc-900 border border-borderline text-[10px] font-semibold uppercase tracking-widest text-zinc-300 mb-2">
+                                <i data-lucide="lock" class="w-3 h-3"></i> Admin Access
+                            </div>
+                            <h2 class="font-display text-3xl font-bold uppercase tracking-tight">Command Center</h2>
+                            <p class="text-sm text-zinc-400">Create tournaments, publish Room ID/Passwords, and manage squads.</p>
+                        </div>
+                    </div>
+
+                    <!-- Admin Quick Stats -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-card border border-borderline rounded-xl p-4">
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider">Tournaments</p>
+                            <p class="font-display text-3xl font-bold mt-1" id="admin-stat-tournaments">0</p>
+                        </div>
+                        <div class="bg-card border border-borderline rounded-xl p-4">
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider">Active Squads</p>
+                            <p class="font-display text-3xl font-bold mt-1" id="admin-stat-squads">0</p>
+                        </div>
+                        <div class="bg-card border border-borderline rounded-xl p-4">
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider">Free Agents</p>
+                            <p class="font-display text-3xl font-bold mt-1" id="admin-stat-players">0</p>
+                        </div>
+                        <div class="bg-card border border-borderline rounded-xl p-4">
+                            <p class="text-xs text-zinc-400 uppercase tracking-wider">Verified Teams</p>
+                            <p class="font-display text-3xl font-bold mt-1" id="admin-stat-verified">0</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Create Tournament Form -->
+                        <form onsubmit="adminCreateTournament(event)" class="bg-card border border-borderline rounded-xl p-6 space-y-4">
+                            <h3 class="font-display text-xl font-bold uppercase tracking-wide flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                Create Tournament
+                            </h3>
+                            <div>
+                                <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Title</label>
+                                <input type="text" id="adm-t-title" required placeholder="e.g. Psycho Night Scrims #12" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Game</label>
+                                    <select id="adm-t-game" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                                        <option value="Free Fire">Free Fire</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Status</label>
+                                    <select id="adm-t-status" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                                        <option value="Upcoming">Upcoming</option>
+                                        <option value="Ongoing">Ongoing</option>
+                                        <option value="Completed">Completed</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Prize Pool (₹)</label>
+                                    <input type="number" id="adm-t-prize" required placeholder="5000" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Entry Fee</label>
+                                    <input type="text" id="adm-t-entry" required placeholder="Free or ₹50" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Max Slots</label>
+                                    <input type="number" id="adm-t-slots" required value="48" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Map / Mode</label>
+                                    <input type="text" id="adm-t-map" required placeholder="Bermuda • Squad" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Room ID</label>
+                                    <input type="text" id="adm-t-roomid" placeholder="Optional" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Room Password</label>
+                                    <input type="text" id="adm-t-roompass" placeholder="Optional" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-white">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors">
+                                Publish Tournament
+                            </button>
+                        </form>
+
+                        <!-- Update Room ID / Pass -->
+                        <div class="bg-card border border-borderline rounded-xl p-6 space-y-4">
+                            <h3 class="font-display text-xl font-bold uppercase tracking-wide flex items-center gap-2">
+                                <i data-lucide="key-round" class="w-4 h-4"></i>
+                                Update Room Credentials
+                            </h3>
+                            <div id="admin-room-list" class="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manage Squads Table -->
+                    <div class="bg-card border border-borderline rounded-xl overflow-hidden">
+                        <div class="p-5 border-b border-borderline flex items-center justify-between">
+                            <h3 class="font-display text-xl font-bold uppercase tracking-wide">Manage Registered Squads</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-surface border-b border-borderline text-[11px] uppercase tracking-wider text-zinc-400">
+                                    <tr>
+                                        <th class="px-5 py-3">Team Name</th>
+                                        <th class="px-5 py-3">Game</th>
+                                        <th class="px-5 py-3">Captain</th>
+                                        <th class="px-5 py-3">Status</th>
+                                        <th class="px-5 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-squads-table" class="divide-y divide-borderline/60">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-md border-t border-borderline z-40 px-1 py-2 flex items-center justify-around">
+            <button onclick="switchTab('home')" data-tab="home" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span>Home</span>
+            </button>
+            <button onclick="switchTab('tournaments')" data-tab="tournaments" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium">
+                <i data-lucide="trophy" class="w-5 h-5"></i>
+                <span>Matches</span>
+            </button>
+            <button onclick="switchTab('team-finder')" data-tab="team-finder" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span>Teams</span>
+            </button>
+            <button onclick="switchTab('chat')" data-tab="chat" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium relative">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+                <span>Chat</span>
+            </button>
+            <button onclick="switchTab('profile')" data-tab="profile" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium">
+                <i data-lucide="user-circle" class="w-5 h-5"></i>
+                <span>Profile</span>
+            </button>
+            <button onclick="switchTab('admin')" data-tab="admin" class="mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                <span>Admin</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ================= MODAL: ROOM ID & PASSWORD ================= -->
+    <div id="room-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-card border border-borderline rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-widest text-zinc-400">Custom Room Credentials</p>
+                    <h3 class="font-display text-2xl font-bold mt-0.5" id="modal-room-title">Tournament Name</h3>
+                </div>
+                <button onclick="closeRoomModal()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div class="bg-black border border-borderline rounded-lg p-3.5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-zinc-500">Room ID</p>
+                        <p class="font-mono text-lg font-semibold mt-0.5" id="modal-room-id">Not Set</p>
+                    </div>
+                    <button onclick="copyTextFromEl('modal-room-id')" class="px-3 py-1.5 rounded-md bg-zinc-900 border border-borderline text-xs hover:bg-zinc-800">Copy</button>
+                </div>
+                <div class="bg-black border border-borderline rounded-lg p-3.5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wider text-zinc-500">Password</p>
+                        <p class="font-mono text-lg font-semibold mt-0.5" id="modal-room-pass">Not Set</p>
+                    </div>
+                    <button onclick="copyTextFromEl('modal-room-pass')" class="px-3 py-1.5 rounded-md bg-zinc-900 border border-borderline text-xs hover:bg-zinc-800">Copy</button>
+                </div>
+            </div>
+            <p class="text-xs text-zinc-500">Note: Do not share room credentials outside your registered squad.</p>
+            <button onclick="closeRoomModal()" class="w-full py-2.5 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors">Close</button>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CREATE TEAM ================= -->
+    <div id="create-team-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-card border border-borderline rounded-xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h3 class="font-display text-2xl font-bold uppercase">Create Recruitment Post</h3>
+                    <p class="text-xs text-zinc-400">List your squad and specify exact roles needed.</p>
+                </div>
+                <button onclick="closeCreateTeamModal()" class="p-1.5 rounded-lg hover:bg-zinc-900 text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateTeam(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Team Name</label>
+                    <input type="text" id="ct-name" required placeholder="e.g. Psycho Dominators" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Game</label>
+                        <select id="ct-game" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                            <option value="Free Fire">Free Fire</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Min. Rank</label>
+                        <input type="text" id="ct-rank" required placeholder="Heroic / Grandmaster" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Min. Rank</label>
+                        <input type="text" id="ct-rank" required placeholder="Ace / Heroic" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-2">Needed Roles</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="flex items-center gap-2 p-2.5 rounded-lg bg-black border border-borderline cursor-pointer">
+                            <input type="checkbox" name="ct-roles" value="IGL" class="accent-white"> IGL
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-lg bg-black border border-borderline cursor-pointer">
+                            <input type="checkbox" name="ct-roles" value="Rusher" class="accent-white" checked> Rusher
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-lg bg-black border border-borderline cursor-pointer">
+                            <input type="checkbox" name="ct-roles" value="Sniper" class="accent-white"> Sniper
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-lg bg-black border border-borderline cursor-pointer">
+                            <input type="checkbox" name="ct-roles" value="Supporter" class="accent-white"> Supporter
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-lg bg-black border border-borderline cursor-pointer col-span-2">
+                            <input type="checkbox" name="ct-roles" value="All Rounder" class="accent-white"> All Rounder
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 uppercase tracking-wider mb-1">Timing & Notes</label>
+                    <input type="text" id="ct-notes" required placeholder="Daily scrims 8 PM - 11 PM (Hindi comms)" class="w-full bg-black border border-borderline rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-white">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-lg bg-white text-black font-semibold text-sm hover:bg-zinc-200 transition-colors">
+                    Post Squad
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 hidden bg-white text-black px-4 py-3 rounded-lg shadow-2xl border border-zinc-300 flex items-center gap-2.5 text-sm font-medium max-w-xs">
+        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+        <span id="toast-msg">Action completed</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // DEFAULT REALISTIC INDIAN ESPORTS DATA
+        // ==========================================
+        const DEFAULT_DATA = {
+            profile: {
+                ign: 'Psycho_Viper',
+                uid: '5182930412',
+                game: 'Free Fire',
+                role: 'Rusher',
+                rank: 'Grandmaster',
+                kd: '5.40',
+                time: 'Evening (6PM - 11PM)',
+                lang: 'Hindi / English'
+            },
+            tournaments: [
+                {
+                    id: 't1',
+                    title: 'Psycho Pro Series S4 - Bermuda',
+                    game: 'Free Fire',
+                    status: 'Ongoing',
+                    prizePool: 15000,
+                    entryFee: 'Free',
+                    map: 'Bermuda • Squad',
+                    date: 'LIVE NOW',
+                    maxSlots: 48,
+                    filledSlots: 48,
+                    joined: true,
+                    roomId: '8849201',
+                    roomPass: 'PSYCHO26'
+                },
+                {
+                    id: 't2',
+                    title: 'Free Fire Clash Squad Cup',
+                    game: 'Free Fire',
+                    status: 'Upcoming',
+                    prizePool: 8000,
+                    entryFee: '₹50',
+                    map: 'Bermuda • 4v4',
+                    date: 'Today, 9:00 PM',
+                    maxSlots: 32,
+                    filledSlots: 24,
+                    joined: false,
+                    roomId: '4491022',
+                    roomPass: 'FF900'
+                },
+                {
+                    id: 't3',
+                    title: 'Midnight Free Fire T3 Scrims',
+                    game: 'Free Fire',
+                    status: 'Upcoming',
+                    prizePool: 3000,
+                    entryFee: 'Free',
+                    map: 'Kalahari • Squad',
+                    date: 'Tonight, 11:30 PM',
+                    maxSlots: 48,
+                    filledSlots: 36,
+                    joined: false,
+                    roomId: '',
+                    roomPass: ''
+                },
+                {
+                    id: 't4',
+                    title: 'Raipur City Showdown',
+                    game: 'Free Fire',
+                    status: 'Completed',
+                    prizePool: 10000,
+                    entryFee: 'Free',
+                    map: 'Purgatory • Squad',
+                    date: 'Ended Yesterday',
+                    maxSlots: 48,
+                    filledSlots: 48,
+                    joined: false,
+                    roomId: '1102938',
+                    roomPass: 'DONE'
+                }
+            ],
+            squads: [
+                {
+                    id: 's1',
+                    name: 'Team ShadowX FF',
+                    game: 'Free Fire',
+                    captain: 'Shadow_IGL',
+                    rankReq: 'Heroic+',
+                    neededRoles: ['Rusher', 'Sniper'],
+                    notes: 'Daily T2 scrims 8 PM - 11 PM. Good mic required.',
+                    verified: true,
+                    applied: false
+                },
+                {
+                    id: 's2',
+                    name: 'Desi Rebels FF',
+                    game: 'Free Fire',
+                    captain: 'Rebel_Amit',
+                    rankReq: 'Grandmaster',
+                    neededRoles: ['IGL', 'Supporter'],
+                    notes: 'Tournament roster lock this Sunday. Hindi comms.',
+                    verified: true,
+                    applied: false
+                },
+                {
+                    id: 's3',
+                    name: 'Vanguard Zero',
+                    game: 'Free Fire',
+                    captain: 'Zero_Clutch',
+                    rankReq: 'Heroic+',
+                    neededRoles: ['Sniper', 'Supporter'],
+                    notes: 'Looking for calm long-range support & nader.',
+                    verified: false,
+                    applied: false
+                }
+            ],
+            players: [
+                {
+                    id: 'p1',
+                    ign: 'Aarav_AWM',
+                    game: 'Free Fire',
+                    role: 'Sniper',
+                    rank: 'Grandmaster',
+                    kd: '6.12',
+                    time: 'Evening (6PM - 11PM)',
+                    lang: 'Hindi',
+                    invited: false
+                },
+                {
+                    id: 'p2',
+                    ign: 'Karan_RushFF',
+                    game: 'Free Fire',
+                    role: 'Rusher',
+                    rank: 'Grandmaster',
+                    kd: '4.85',
+                    time: 'Night (10PM - 3AM)',
+                    lang: 'Hindi / English',
+                    invited: false
+                },
+                {
+                    id: 'p3',
+                    ign: 'Vortex_IGL',
+                    game: 'Free Fire',
+                    role: 'IGL',
+                    rank: 'Heroic',
+                    kd: '3.90',
+                    time: 'Evening (6PM - 11PM)',
+                    lang: 'English',
+                    invited: false
+                },
+                {
+                    id: 'p4',
+                    ign: 'NadeGod_Rohan',
+                    game: 'Free Fire',
+                    role: 'Supporter',
+                    rank: 'Heroic',
+                    kd: '4.10',
+                    time: 'Morning (8AM - 12PM)',
+                    lang: 'Hindi',
+                    invited: false
+                }
+            ],
+            chats: [
+                {
+                    id: 'c1',
+                    name: 'Psycho Alpha Squad',
+                    avatar: 'PA',
+                    type: 'Group',
+                    meta: 'Squad Group • 4 Members',
+                    messages: [
+                        { sender: 'Shadow_IGL', text: 'Bhai log 9 PM wala custom ready hai.', time: '8:45 PM', me: false },
+                        { sender: 'Aarav_AWM', text: 'Main online hoon, AWM practice done.', time: '8:46 PM', me: false },
+                        { sender: 'You', text: 'Entry done, waiting for Room ID.', time: '8:47 PM', me: true }
+                    ]
+                },
+                {
+                    id: 'c2',
+                    name: 'Shadow_IGL',
+                    avatar: 'SI',
+                    type: 'DM',
+                    meta: 'Direct Message • Free Fire',
+                    messages: [
+                        { sender: 'Shadow_IGL', text: 'Yo Viper, kal T2 scrims me rusher slot khali hai. Khelega?', time: 'Yesterday', me: false }
+                    ]
+                },
+                {
+                    id: 'c3',
+                    name: 'Rebel_Amit',
+                    avatar: 'RA',
+                    type: 'DM',
+                    meta: 'Direct Message • Free Fire',
+                    messages: [
+                        { sender: 'Rebel_Amit', text: 'Share UID bhai, friend request bhej raha hu.', time: '2d ago', me: false }
+                    ]
+                }
+            ]
+        };
+
+        // Load or initialize state from localStorage
+        const STORAGE_KEY = 'psycho_esports_ff_state_v1';
+        const AUTH_KEY = 'psycho_esports_auth_v1';
+        let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_DATA;
+        let isLoggedIn = localStorage.getItem(AUTH_KEY) === 'true';
+        let activeTab = 'home';
+        let tournamentFilter = 'All';
+        let finderMode = 'squads';
+        let activeChatId = state.chats[0].id;
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // ==========================================
+        // AUTHENTICATION (LOGIN / SIGN UP / LOGOUT)
+        // ==========================================
+        function setAuthMode(mode) {
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const loginTab = document.getElementById('auth-tab-login');
+            const signupTab = document.getElementById('auth-tab-signup');
+
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                loginTab.className = 'py-2 rounded-md text-xs font-semibold bg-white text-black transition-all';
+                signupTab.className = 'py-2 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition-all';
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                signupTab.className = 'py-2 rounded-md text-xs font-semibold bg-white text-black transition-all';
+                loginTab.className = 'py-2 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition-all';
+            }
+        }
+
+        function showApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            updateProfilePreview();
+            switchTab('home');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            isLoggedIn = true;
+            localStorage.setItem(AUTH_KEY, 'true');
+            showApp();
+            showToast('Welcome back to Psycho eSports!');
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const ign = document.getElementById('su-ign').value.trim();
+            const uid = document.getElementById('su-uid').value.trim();
+            const game = document.getElementById('su-game').value;
+            const role = document.getElementById('su-role').value;
+            state.profile.ign = ign;
+            state.profile.uid = uid;
+            state.profile.game = game;
+            state.profile.role = role;
+            saveState();
+
+            isLoggedIn = true;
+            localStorage.setItem(AUTH_KEY, 'true');
+            showApp();
+            showToast(`Account created! Welcome ${ign}`);
+        }
+
+        function handleLogout() {
+            isLoggedIn = false;
+            localStorage.removeItem(AUTH_KEY);
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            showToast('Logged out successfully');
+        }
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        function copyTextFromEl(id) {
+            const text = document.getElementById(id).textContent;
+            if (!text || text === 'Not Set') return;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Copied to clipboard: ' + text);
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+
+            // Hide all tab sections
+            document.querySelectorAll('.tab-content').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+
+            // Show active section
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            // Update desktop nav styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isAct = btn.dataset.tab === tabId;
+                btn.className = isAct
+                    ? 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold bg-white text-black transition-all'
+                    : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all';
+            });
+
+            // Update mobile nav styles
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                const isAct = btn.dataset.tab === tabId;
+                btn.className = isAct
+                    ? 'mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold text-white'
+                    : 'mob-nav-btn flex flex-col items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-medium text-zinc-500 hover:text-zinc-300';
+            });
+
+            if (tabId === 'home') renderHome();
+            if (tabId === 'tournaments') renderTournaments();
+            if (tabId === 'team-finder') renderTeamFinder();
+            if (tabId === 'chat') renderChat();
+            if (tabId === 'profile') loadProfileForm();
+            if (tabId === 'admin') renderAdmin();
+
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // TAB 0: HOME PAGE
+        // ==========================================
+        function renderHome() {
+            document.getElementById('home-welcome-name').textContent = state.profile.ign;
+            document.getElementById('home-stat-matches').textContent = state.tournaments.filter(t => t.status !== 'Completed').length;
+            document.getElementById('home-stat-squads').textContent = state.squads.length;
+
+            const featured = state.tournaments.slice(0, 2);
+            document.getElementById('home-featured-grid').innerHTML = featured.map(t => `
+                <div class="bg-card border border-borderline rounded-xl p-5 flex items-center justify-between gap-4">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded bg-zinc-900 border border-borderline text-[10px] font-semibold uppercase">${t.game}</span>
+                            <span class="text-[11px] text-zinc-400">${t.status}</span>
+                        </div>
+                        <h4 class="font-display text-lg font-bold truncate">${t.title}</h4>
+                        <p class="text-xs text-zinc-400 mt-0.5">Prize: <span class="text-white font-semibold">₹${Number(t.prizePool).toLocaleString('en-IN')}</span> • Entry: ${t.entryFee}</p>
+                    </div>
+                    <button onclick="switchTab('tournaments')" class="px-4 py-2 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition-colors shrink-0">
+                        View
+                    </button>
+                </div>
+            `).join('');
+
+            const featuredTeams = state.squads.slice(0, 2);
+            const homeTeamsGrid = document.getElementById('home-teams-grid');
+            if (homeTeamsGrid) {
+                homeTeamsGrid.innerHTML = featuredTeams.map(s => `
+                    <div class="bg-card border border-borderline rounded-xl p-5 flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded bg-zinc-900 border border-borderline text-[10px] font-semibold uppercase">${s.rankReq}</span>
+                                <span class="text-[11px] text-zinc-400">Cap: ${s.captain}</span>
+                            </div>
+                            <h4 class="font-display text-lg font-bold truncate">${s.name}</h4>
+                            <p class="text-xs text-zinc-400 mt-0.5 truncate">Needs: <span class="text-white font-medium">${s.neededRoles.join(', ')}</span></p>
+                        </div>
+                        <button onclick="switchTab('team-finder')" class="px-4 py-2 rounded-lg bg-black border border-borderline hover:border-white text-white text-xs font-semibold transition-colors shrink-0">
+                            Explore
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ==========================================
+        // TAB 1: TOURNAMENTS
+        // ==========================================
+        function setTournamentFilter(status) {
+            tournamentFilter = status;
+            renderTournaments();
+        }
+
+        function renderTournaments() {
+            const gameFilter = document.getElementById('t-game-filter').value;
+            const grid = document.getElementById('tournaments-grid');
+
+            // Update filter button styles
+            document.querySelectorAll('.t-filter-btn').forEach(btn => {
+                const isAct = btn.dataset.tfilter === tournamentFilter;
+                btn.className = isAct
+                    ? 't-filter-btn px-4 py-1.5 rounded-md text-xs font-semibold bg-white text-black transition-all whitespace-nowrap'
+                    : 't-filter-btn px-4 py-1.5 rounded-md text-xs font-semibold text-zinc-400 hover:text-white transition-all whitespace-nowrap';
+            });
+
+            // Stats
+            const totalPrize = state.tournaments.reduce((sum, t) => sum + Number(t.prizePool || 0), 0);
+            document.getElementById('stat-total-tournaments').textContent = state.tournaments.length;
+            document.getElementById('stat-total-prizes').textContent = '₹' + totalPrize.toLocaleString('en-IN');
+
+            const filtered = state.tournaments.filter(t => {
+                const matchStatus = tournamentFilter === 'All' || t.status === tournamentFilter;
+                const matchGame = gameFilter === 'All' || t.game === gameFilter;
+                return matchStatus && matchGame;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-card border border-borderline rounded-xl p-10 text-center text-zinc-400 text-sm">No tournaments found for this filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(t => {
+                const isLive = t.status === 'Ongoing';
+                const pct = Math.min(100, Math.round((t.filledSlots / t.maxSlots) * 100));
+                return `
+                <article class="bg-card border border-borderline rounded-xl p-5 flex flex-col justify-between hover:border-zinc-500 transition-colors">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-0.5 rounded bg-zinc-900 border border-borderline text-[10px] font-semibold uppercase tracking-wider text-zinc-200">${t.game}</span>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium ${isLive ? 'text-white' : 'text-zinc-400'}">
+                                ${isLive ? '<span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>' : ''}
+                                ${t.status}
+                            </span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold leading-snug">${t.title}</h3>
+                        <p class="text-xs text-zinc-400 mt-1">${t.map} • ${t.date}</p>
+
+                        <div class="grid grid-cols-2 gap-2.5 mt-4">
+                            <div class="bg-black border border-borderline rounded-lg p-2.5">
+                                <p class="text-[10px] uppercase tracking-wider text-zinc-500">Prize Pool</p>
+                                <p class="font-display text-lg font-bold">₹${Number(t.prizePool).toLocaleString('en-IN')}</p>
+                            </div>
+                            <div class="bg-black border border-borderline rounded-lg p-2.5">
+                                <p class="text-[10px] uppercase tracking-wider text-zinc-500">Entry Fee</p>
+                                <p class="font-display text-lg font-bold">${t.entryFee}</p>
+                            </div>
+                        </div>
+
+                        <!-- Slots bar -->
+                        <div class="mt-4">
+                            <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
+                                <span>Slots Filled</span>
+                                <span class="text-white font-medium">${t.filledSlots}/${t.maxSlots}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+                                <div class="h-full bg-white rounded-full" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 flex items-center gap-2">
+                        ${t.joined
+                            ? `<button onclick="openRoomModal('${t.id}')" class="flex-1 py-2.5 rounded-lg bg-white text-black font-semibold text-xs hover:bg-zinc-200 transition-colors">View Room ID</button>`
+                            : `<button onclick="joinTournament('${t.id}')" ${t.status === 'Completed' || t.filledSlots >= t.maxSlots ? 'disabled' : ''} class="flex-1 py-2.5 rounded-lg bg-white text-black font-semibold text-xs hover:bg-zinc-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">${t.status === 'Completed' ? 'Ended' : (t.filledSlots >= t.maxSlots ? 'Full' : 'Join Match')}</button>`
+                        }
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function joinTournament(id) {
+            const t = state.tournaments.find(x => x.id === id);
+            if (!t || t.joined) return;
+            t.joined = true;
+            if (t.filledSlots < t.maxSlots) t.filledSlots++;
+            saveState();
+            renderTournaments();
+            showToast(`Joined ${t.title}!`);
+        }
+
+        function openRoomModal(id) {
+            const t = state.tournaments.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('modal-room-title').textContent = t.title;
+            document.getElementById('modal-room-id').textContent = t.roomId || 'Not Set';
+            document.getElementById('modal-room-pass').textContent = t.roomPass || 'Not Set';
+            document.getElementById('room-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeRoomModal() {
+            document.getElementById('room-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // TAB 2: TEAM FINDER
+        // ==========================================
+        function setFinderMode(mode) {
+            finderMode = mode;
+            renderTeamFinder();
+        }
+
+        function renderTeamFinder() {
+            const gameF = document.getElementById('finder-game-filter').value;
+            const roleF = document.getElementById('finder-role-filter').value;
+            const grid = document.getElementById('finder-grid');
+
+            document.getElementById('finder-btn-squads').className = finderMode === 'squads'
+                ? 'px-4 py-2 rounded-lg text-xs font-semibold border border-white bg-white text-black transition-all'
+                : 'px-4 py-2 rounded-lg text-xs font-semibold border border-borderline bg-card text-zinc-400 hover:text-white transition-all';
+
+            document.getElementById('finder-btn-players').className = finderMode === 'players'
+                ? 'px-4 py-2 rounded-lg text-xs font-semibold border border-white bg-white text-black transition-all'
+                : 'px-4 py-2 rounded-lg text-xs font-semibold border border-borderline bg-card text-zinc-400 hover:text-white transition-all';
+
+            if (finderMode === 'squads') {
+                const list = state.squads.filter(s => {
+                    const mg = gameF === 'All' || s.game === gameF;
+                    const mr = roleF === 'All' || s.neededRoles.includes(roleF);
+                    return mg && mr;
+                });
+
+                if (list.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full bg-card border border-borderline rounded-xl p-10 text-center text-zinc-400 text-sm">No open squads match your role filter.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = list.map(s => `
+                    <div class="bg-card border border-borderline rounded-xl p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="font-display text-xl font-bold">${s.name}</h3>
+                                        ${s.verified ? '<i data-lucide="badge-check" class="w-4 h-4 text-white"></i>' : ''}
+                                    </div>
+                                    <p class="text-xs text-zinc-400 mt-0.5">${s.game} • Captain: <span class="text-zinc-200">${s.captain}</span></p>
+                                </div>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-900 border border-borderline text-zinc-300 uppercase">${s.rankReq}</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 mt-3">${s.notes}</p>
+                            <div class="flex flex-wrap gap-1.5 mt-3">
+                                <span class="text-[10px] uppercase tracking-wider text-zinc-500 self-center mr-1">Needs:</span>
+                                ${s.neededRoles.map(r => `<span class="px-2.5 py-0.5 rounded-full bg-black border border-borderline text-[11px] font-medium">${r}</span>`).join('')}
+                            </div>
+                        </div>
+                        <button onclick="applyToSquad('${s.id}')" class="w-full py-2.5 rounded-lg text-xs font-semibold transition-colors ${s.applied ? 'bg-zinc-900 text-zinc-400 border border-borderline' : 'bg-white text-black hover:bg-zinc-200'}">
+                            ${s.applied ? 'Application Sent ✓' : 'Apply to Join'}
+                        </button>
+                    </div>
+                `).join('');
+            } else {
+                const list = state.players.filter(p => {
+                    const mg = gameF === 'All' || p.game === gameF;
+                    const mr = roleF === 'All' || p.role === roleF;
+                    return mg && mr;
+                });
+
+                if (list.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full bg-card border border-borderline rounded-xl p-10 text-center text-zinc-400 text-sm">No free agents match your filter.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = list.map(p => `
+                    <div class="bg-card border border-borderline rounded-xl p-5 flex flex-col justify-between gap-4">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-lg bg-white text-black flex items-center justify-center font-display font-bold text-lg">
+                                    ${p.ign.substring(0, 2).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h3 class="font-display text-lg font-bold leading-tight">${p.ign}</h3>
+                                    <p class="text-xs text-zinc-400">${p.game} • ${p.role}</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded bg-zinc-900 border border-borderline text-[11px] font-semibold">K/D ${p.kd}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-black border border-borderline rounded-lg px-3 py-2">
+                                <span class="text-zinc-500 block text-[10px] uppercase">Rank</span>
+                                <span class="font-medium">${p.rank}</span>
+                            </div>
+                            <div class="bg-black border border-borderline rounded-lg px-3 py-2">
+                                <span class="text-zinc-500 block text-[10px] uppercase">Language</span>
+                                <span class="font-medium">${p.lang}</span>
+                            </div>
+                            <div class="col-span-2 bg-black border border-borderline rounded-lg px-3 py-2">
+                                <span class="text-zinc-500 block text-[10px] uppercase">Availability</span>
+                                <span class="font-medium">${p.time}</span>
+                            </div>
+                        </div>
+                        <button onclick="invitePlayer('${p.id}')" class="w-full py-2.5 rounded-lg text-xs font-semibold transition-colors ${p.invited ? 'bg-zinc-900 text-zinc-400 border border-borderline' : 'bg-white text-black hover:bg-zinc-200'}">
+                            ${p.invited ? 'Invite Sent ✓' : 'Invite to Squad'}
+                        </button>
+                    </div>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function applyToSquad(id) {
+            const s = state.squads.find(x => x.id === id);
+            if (!s) return;
+            s.applied = true;
+            saveState();
+            renderTeamFinder();
+            showToast(`Applied to ${s.name}`);
+        }
+
+        function invitePlayer(id) {
+            const p = state.players.find(x => x.id === id);
+            if (!p) return;
+            p.invited = true;
+            saveState();
+            renderTeamFinder();
+            showToast(`Invited ${p.ign} to squad`);
+        }
+
+        function openCreateTeamModal() {
+            document.getElementById('create-team-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCreateTeamModal() {
+            document.getElementById('create-team-modal').classList.add('hidden');
+        }
+
+        function handleCreateTeam(e) {
+            e.preventDefault();
+            const roles = Array.from(document.querySelectorAll('input[name="ct-roles"]:checked')).map(c => c.value);
+            if (roles.length === 0) {
+                showToast('Select at least 1 needed role');
+                return;
+            }
+            const newSquad = {
+                id: 's' + Date.now(),
+                name: document.getElementById('ct-name').value.trim(),
+                game: document.getElementById('ct-game').value,
+                captain: state.profile.ign,
+                rankReq: document.getElementById('ct-rank').value.trim(),
+                neededRoles: roles,
+                notes: document.getElementById('ct-notes').value.trim(),
+                verified: false,
+                applied: false
+            };
+            state.squads.unshift(newSquad);
+            saveState();
+            closeCreateTeamModal();
+            e.target.reset();
+            setFinderMode('squads');
+            showToast(`Squad "${newSquad.name}" posted!`);
+        }
+
+        // ==========================================
+        // TAB 3: SQUAD CHAT
+        // ==========================================
+        function renderChat() {
+            const listEl = document.getElementById('chat-list');
+            listEl.innerHTML = state.chats.map(c => {
+                const last = c.messages[c.messages.length - 1];
+                const isAct = c.id === activeChatId;
+                return `
+                <button onclick="selectChat('${c.id}')" class="w-full p-3.5 text-left flex items-center gap-3 transition-colors ${isAct ? 'bg-card border-l-2 border-white' : 'hover:bg-card/50'}">
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center font-display font-bold text-sm shrink-0 ${isAct ? 'bg-white text-black' : 'bg-zinc-900 border border-borderline text-zinc-300'}">
+                        ${c.avatar}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-semibold truncate">${c.name}</p>
+                            <span class="text-[10px] text-zinc-500">${last ? last.time : ''}</span>
+                        </div>
+                        <p class="text-[11px] text-zinc-400 truncate mt-0.5">${last ? last.text : 'No messages yet'}</p>
+                    </div>
+                </button>`;
+            }).join('');
+
+            const active = state.chats.find(c => c.id === activeChatId) || state.chats[0];
+            document.getElementById('active-chat-avatar').textContent = active.avatar;
+            document.getElementById('active-chat-name').textContent = active.name;
+            document.getElementById('active-chat-meta').textContent = active.meta;
+            document.getElementById('active-chat-badge').textContent = active.type;
+
+            const msgEl = document.getElementById('chat-messages');
+            msgEl.innerHTML = active.messages.map(m => `
+                <div class="flex flex-col ${m.me ? 'items-end' : 'items-start'}">
+                    <span class="text-[10px] text-zinc-500 mb-1 px-1">${m.me ? 'You' : m.sender} • ${m.time}</span>
+                    <div class="max-w-[82%] px-3.5 py-2.5 rounded-xl text-sm leading-relaxed ${m.me ? 'bg-white text-black font-medium rounded-tr-sm' : 'bg-card border border-borderline text-white rounded-tl-sm'}">
+                        ${m.text}
+                    </div>
+                </div>
+            `).join('');
+            msgEl.scrollTop = msgEl.scrollHeight;
+        }
+
+        function selectChat(id) {
+            activeChatId = id;
+            renderChat();
+        }
+
+        function appendChatMessage(text) {
+            const active = state.chats.find(c => c.id === activeChatId);
+            if (!active || !text.trim()) return;
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            active.messages.push({ sender: 'You', text: text.trim(), time: now, me: true });
+            saveState();
+            renderChat();
+        }
+
+        function handleSendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            appendChatMessage(input.value);
+            input.value = '';
+        }
+
+        function sendQuickMessage(text) {
+            appendChatMessage(text);
+        }
+
+        function sendQuickShareUID() {
+            appendChatMessage(`My ${state.profile.game} UID: ${state.profile.uid} (${state.profile.role})`);
+        }
+
+        // ==========================================
+        // TAB 4: PLAYER PROFILE
+        // ==========================================
+        function loadProfileForm() {
+            const p = state.profile;
+            document.getElementById('prof-ign').value = p.ign;
+            document.getElementById('prof-uid').value = p.uid;
+            document.getElementById('prof-game').value = p.game;
+            document.getElementById('prof-role').value = p.role;
+            document.getElementById('prof-rank').value = p.rank;
+            document.getElementById('prof-kd').value = p.kd;
+            document.getElementById('prof-time').value = p.time;
+            document.getElementById('prof-lang').value = p.lang;
+            updateProfilePreview();
+        }
+
+        function updateProfilePreview() {
+            const p = state.profile;
+            const initials = p.ign.substring(0, 2).toUpperCase();
+            document.getElementById('preview-avatar').textContent = initials;
+            document.getElementById('preview-name').textContent = p.ign;
+            document.getElementById('preview-uid').textContent = p.uid;
+            document.getElementById('preview-game').textContent = p.game;
+            document.getElementById('preview-role').textContent = p.role;
+            document.getElementById('preview-kd').textContent = p.kd;
+            document.getElementById('preview-rank').textContent = p.rank;
+            document.getElementById('preview-lang').textContent = p.lang;
+            document.getElementById('preview-time').textContent = p.time;
+
+            // Update sidebar & mobile header
+            document.getElementById('sidebar-avatar').textContent = initials;
+            document.getElementById('sidebar-name').textContent = p.ign;
+            document.getElementById('sidebar-role').textContent = `${p.game} • ${p.role}`;
+            document.getElementById('mobile-header-role').textContent = p.role;
+        }
+
+        function saveProfile(e) {
+            e.preventDefault();
+            state.profile = {
+                ign: document.getElementById('prof-ign').value.trim(),
+                uid: document.getElementById('prof-uid').value.trim(),
+                game: document.getElementById('prof-game').value,
+                role: document.getElementById('prof-role').value,
+                rank: document.getElementById('prof-rank').value.trim(),
+                kd: document.getElementById('prof-kd').value,
+                time: document.getElementById('prof-time').value,
+                lang: document.getElementById('prof-lang').value
+            };
+            saveState();
+            updateProfilePreview();
+            showToast('Profile saved successfully!');
+        }
+
+        // ==========================================
+        // TAB 5: ADMIN PANEL
+        // ==========================================
+        function renderAdmin() {
+            document.getElementById('admin-stat-tournaments').textContent = state.tournaments.length;
+            document.getElementById('admin-stat-squads').textContent = state.squads.length;
+            document.getElementById('admin-stat-players').textContent = state.players.length;
+            document.getElementById('admin-stat-verified').textContent = state.squads.filter(s => s.verified).length;
+
+            // Room ID/Pass Editor List
+            const roomList = document.getElementById('admin-room-list');
+            roomList.innerHTML = state.tournaments.map(t => `
+                <div class="bg-black border border-borderline rounded-lg p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-semibold truncate">${t.title}</p>
+                        <button onclick="adminDeleteTournament('${t.id}')" class="text-[10px] text-zinc-500 hover:text-white">Delete</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="rm-id-${t.id}" value="${t.roomId || ''}" placeholder="Room ID" class="bg-card border border-borderline rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-white">
+                        <input type="text" id="rm-pass-${t.id}" value="${t.roomPass || ''}" placeholder="Password" class="bg-card border border-borderline rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-white">
+                    </div>
+                    <button onclick="adminSaveRoom('${t.id}')" class="w-full py-1.5 rounded bg-zinc-900 hover:bg-white hover:text-black border border-borderline text-[11px] font-semibold transition-colors">
+                        Save Room Credentials
+                    </button>
+                </div>
+            `).join('');
+
+            // Squads Table
+            const tbody = document.getElementById('admin-squads-table');
+            tbody.innerHTML = state.squads.map(s => `
+                <tr class="hover:bg-surface/60">
+                    <td class="px-5 py-3 font-medium">${s.name}</td>
+                    <td class="px-5 py-3 text-zinc-400">${s.game}</td>
+                    <td class="px-5 py-3 text-zinc-400">${s.captain}</td>
+                    <td class="px-5 py-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${s.verified ? 'bg-white text-black' : 'bg-zinc-900 border border-borderline text-zinc-400'}">
+                            ${s.verified ? 'Verified' : 'Pending'}
+                        </span>
+                    </td>
+                    <td class="px-5 py-3 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="adminToggleVerify('${s.id}')" class="px-2.5 py-1 rounded bg-zinc-900 border border-borderline text-xs hover:bg-white hover:text-black transition-colors">
+                            ${s.verified ? 'Unverify' : 'Verify'}
+                        </button>
+                        <button onclick="adminDeleteSquad('${s.id}')" class="px-2.5 py-1 rounded bg-black border border-borderline text-xs text-zinc-400 hover:text-white hover:border-white transition-colors">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function adminCreateTournament(e) {
+            e.preventDefault();
+            const newT = {
+                id: 't' + Date.now(),
+                title: document.getElementById('adm-t-title').value.trim(),
+                game: document.getElementById('adm-t-game').value,
+                status: document.getElementById('adm-t-status').value,
+                prizePool: Number(document.getElementById('adm-t-prize').value),
+                entryFee: document.getElementById('adm-t-entry').value.trim(),
+                maxSlots: Number(document.getElementById('adm-t-slots').value),
+                filledSlots: 0,
+                map: document.getElementById('adm-t-map').value.trim(),
+                date: 'Scheduled',
+                joined: false,
+                roomId: document.getElementById('adm-t-roomid').value.trim(),
+                roomPass: document.getElementById('adm-t-roompass').value.trim()
+            };
+            state.tournaments.unshift(newT);
+            saveState();
+            e.target.reset();
+            renderAdmin();
+            showToast('Tournament published!');
+        }
+
+        function adminSaveRoom(id) {
+            const t = state.tournaments.find(x => x.id === id);
+            if (!t) return;
+            t.roomId = document.getElementById('rm-id-' + id).value.trim();
+            t.roomPass = document.getElementById('rm-pass-' + id).value.trim();
+            saveState();
+            showToast(`Updated Room ID for ${t.title}`);
+        }
+
+        function adminDeleteTournament(id) {
+            state.tournaments = state.tournaments.filter(x => x.id !== id);
+            saveState();
+            renderAdmin();
+            showToast('Tournament deleted');
+        }
+
+        function adminToggleVerify(id) {
+            const s = state.squads.find(x => x.id === id);
+            if (!s) return;
+            s.verified = !s.verified;
+            saveState();
+            renderAdmin();
+            showToast(`${s.name} ${s.verified ? 'verified' : 'unverified'}`);
+        }
+
+        function adminDeleteSquad(id) {
+            state.squads = state.squads.filter(x => x.id !== id);
+            saveState();
+            renderAdmin();
+            showToast('Squad removed');
+        }
+
+        // ==========================================
+        // INITIALIZE APP
+        // ==========================================
+        window.onload = function () {
+            lucide.createIcons();
+            if (isLoggedIn) {
+                showApp();
+            } else {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('app-shell').classList.add('hidden');
+            }
+        };
+    </script>
+</body>
+</html>
+```

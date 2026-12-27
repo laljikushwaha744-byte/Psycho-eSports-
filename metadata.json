@@ -1,0 +1,6 @@
+{
+  "name": "PSYCHO eSPORTS",
+  "description": "Competitive Free Fire esports hub featuring tournaments, custom room credentials, role-based squad finder, team chat, coin wallet, player profiles, and an admin command center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
